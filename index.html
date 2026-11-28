@@ -145,9 +145,9 @@ function renderOneNote(){
 function confidenceLine(a,primary){
  if(!primary)return a.midi.length?'うーん……ボクにはまだ名前を決めきれません。':'';
  const shown=displayName(primary,a.bass),second=a.candidates[1],gap=second?primary.score-second.score:99;
- if(primary.exact&&gap>=8)return shown+'です。';
- if(primary.exact||gap>=5)return 'たぶん'+shown+'です。';
- if(second&&gap<3)return shown+'か'+displayName(second,a.bass)+'あたりです。';
+ if(primary.exact&&(!second||gap>=8))return shown+'です！';
+ if(primary.exact&&second?.exact&&gap<=5)return shown+'か'+displayName(second,a.bass)+'かな？ どっちも構成音は合ってるよ。';
+ if(primary.exact)return 'たぶん'+shown+'です。';
  return 'おそらく'+shown+'かな？';
 }
 function tapNote(midi){if(!tapSound)return;withAudio(c=>{pluck(c,midi,c.currentTime+.012,.48,.14);setAudioStatus(''+noteName(midi%12));finishStatus(560)})}
