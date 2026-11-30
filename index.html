@@ -164,10 +164,30 @@ const hesoLines=[
  'なんでもいいじゃん！',
  'コードなんか気にせず、じゃかじゃか弾こうよ！'
 ];
-let hesoMode=false,lastHesoResult=null,hesoLine='';
+const recoveryForm=[-1,-1,0,5,6,7];
+let hesoMode=false,lastHesoResult=null,hesoLine='',recoveredResult=null;
+function setHesoMode(enabled){
+ hesoMode=enabled;
+ lastHesoResult=null;
+ $('moodToggle').textContent=enabled?'😠':'😊';
+ $('moodToggle').setAttribute('aria-pressed',String(enabled));
+}
 function renderMood(){
- if(!hesoMode)return;
+ if(!hesoMode&&recoveredResult===null)return;
  const resultKey=JSON.stringify([shape,tuningKey,capo,mode,selectedRoot,useSharps]);
+ if(hesoMode&&tuningKey==='standard'&&capo===0&&
+    shape.every((fret,i)=>fret===recoveryForm[i])){
+  setHesoMode(false);
+  recoveredResult=resultKey;
+ }
+ if(!hesoMode){
+  if(resultKey===recoveredResult){
+   $('voice').textContent='それそれ！ なんでわかったの！ いいよねーそれ！';
+  }else{
+   recoveredResult=null;
+  }
+  return;
+ }
  if(resultKey!==lastHesoResult){
   hesoLine=hesoLines[Math.floor(Math.random()*hesoLines.length)];
   lastHesoResult=resultKey;
@@ -177,10 +197,8 @@ function renderMood(){
  $('alternatives').classList.add('hidden');
 }
 $('moodToggle').onclick=()=>{
- hesoMode=!hesoMode;
- lastHesoResult=null;
- $('moodToggle').textContent=hesoMode?'😠':'😊';
- $('moodToggle').setAttribute('aria-pressed',String(hesoMode));
+ recoveredResult=null;
+ setHesoMode(!hesoMode);
  draw();
 };
 function tapNote(midi){if(!tapSound)return;withAudio(c=>{pluck(c,midi,c.currentTime+.012,.48,.14);setAudioStatus(''+noteName(midi%12));finishStatus(560)})}
